@@ -59,3 +59,6 @@ Now, if the user has all these values selected and clicks on "load" the respecti
 
 Based on the [alpha version already done using D3.js](https://usadellab.github.io/MapManJS/ultramicro.html) create a new React.js component just like the other plots that visualizes the MapMan sketch as the user selected. 
 
+### Coordinates
+
+The coordinate information of where to put MapMan-Bin annotations as boxes, one per annotated gene, inside the SVG is contained in the respective XML files, one for each image. These files follow a well defined structure. The root tag is `Image` and has children `DataArea`, with properties `x`, `y` specifying the coordinates. Property `blockFormat` specifies the maximum width either in the horizontal, e.g. `x10`, or vertical, e.g. `y8` axis. The number behind the `x` or `y` indicating the maximum number of boxes to be drown before starting the next row or column, respectively. 
