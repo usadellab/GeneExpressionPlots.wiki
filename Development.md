@@ -30,21 +30,25 @@ to offer MapMan in GXP. It can be found [here](https://usadellab.github.io/MapMa
 and uses this code (link already points to the corresponding important file in the repo):
 [github.com/usadellab/MapManJS/blob/master/ultramicro.html](https://github.com/usadellab/MapManJS/blob/master/ultramicro.html)
 
+### Coordinates
+
+The coordinate information of where to put MapMan-Bin annotations as boxes, one per annotated gene, inside the SVG is contained in the respective XML files, one for each image. These files follow a well defined structure. The root tag is `Image` and has children `DataArea`, with properties `x`, `y` specifying the coordinates. Property `blockFormat` specifies the maximum width either in the horizontal, e.g. `x10`, or vertical, e.g. `y8` axis. The number behind the `x` or `y` indicating the maximum number of boxes to be drown before starting the next row or column, respectively. 
+
 ## Cards / Single units of programming work
 
-### Setup
+## Setup
 
 With the help of Constantin setup your work environment: Clone the project, install dependencies, get it running on your computer, setup your editor, create a new React Component / plot to visualize MapMan annotations.
 
-### MapMan Plots
+## MapMan Plots
 
-#### Input 
+### Input 
 
 Create a new button in the "plots" sub-menu that says "MapMan function sketch" (or something similar). When this button is clicked a menu appears in an overlay. The menu offers the user a few selections, some of them are required input data, which come with default values.
 
 _Note_ that at this point we expect the `info_table.txt` to contain a column with the MapMan-Bin annotations of the transcripts. By default this column can be expected to be called `MapMan_BINCODE`. The column will contain one or more MapMan Bin annotations for each transcript. Most query proteins receive just a single MapMan Bin annotation by Mercator, but some get more. Thus, the second input parameter in the form must be a `separator-character` which by default should be "`,`". 
 
-##### Form summary
+#### Form summary
 
 Input parameters the user needs to give and their defaults:
 * Info-Table column, default: `MapMan_BINCODE`
@@ -55,10 +59,15 @@ The form shall have a section in which the user selects numeric values to be use
 
 Now, if the user has all these values selected and clicks on "load" the respective MapMan plot is generated.
 
-#### Plot / Output
+### Plot / Output
 
 Based on the [alpha version already done using D3.js](https://usadellab.github.io/MapManJS/ultramicro.html) create a new React.js component just like the other plots that visualizes the MapMan sketch as the user selected. 
 
-### Coordinates
+### Coordinates Parser
 
-The coordinate information of where to put MapMan-Bin annotations as boxes, one per annotated gene, inside the SVG is contained in the respective XML files, one for each image. These files follow a well defined structure. The root tag is `Image` and has children `DataArea`, with properties `x`, `y` specifying the coordinates. Property `blockFormat` specifies the maximum width either in the horizontal, e.g. `x10`, or vertical, e.g. `y8` axis. The number behind the `x` or `y` indicating the maximum number of boxes to be drown before starting the next row or column, respectively. 
+Write a function or module that parses the XML coordinates file matching the selected image or template. You can use the browser specific `DOMParser` and just return the parsed content, which will enforce you later to work with the special `HTMLCollection` type. You can also, if more convenient parse the HTMLCollection into a plain Javascript object and return that. Probably working with the HTMLCollection is better. In that case the Coordinates-Parser module should have functions for all read access required by the MapMan-JS integration into GXP.
+E.g. a function `getDataAreas( htmlCollection )` returns the XML representation of all contained DataArea tags. Another function `getCoordinates( dataAreaTag )` returns a simple Javascript object with the `x` and `y` coordinates. Implement as you feel would be best. 
+
+### Info-Table access
+
+Extend the module handling the GXP info-table to find and return genes (rows) matching MapMan-Bin identifiers. `getGenesForMapManBin( columnName, mapManBinId, recursive = /* true or false */)`. The function iterates over the argument info-table column applies regular expression matching as indicated by argument `recursive` and returns all matching genes. The returned genes can either be an array of Gene-Objects or an Array of row-identifiers (indices). Choose what works best in this context. 
